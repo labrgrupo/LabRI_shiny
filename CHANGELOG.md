@@ -20,6 +20,10 @@ Version 5.5.4 follows v5.5.3, the previous local Shiny version in use. It improv
 - **Comparative RI.** As described in Note 15 of the Shiny interface, LabRI uses its own estimated interval as the comparator when the comparative fields are left blank. Enter the applicable limits to verify against an independent RI.
 - **Age range and sex.** These fields document the population analyzed and support traceability. Define age or sex partitions before running LabRI, then estimate and verify the RI separately for each selected subgroup.
 
+### Acknowledgments
+
+We thank Dr. Fatma Demet Arslan for testing the reference interval verification module and providing the feedback that prompted the changes in this release.
+
 [GitHub release v5.5.4](https://github.com/labrgrupo/LabRI_shiny/releases/tag/v5.5.4)
 
 ## v5.5.3 — Local Shiny application and BIC correction (2026)
