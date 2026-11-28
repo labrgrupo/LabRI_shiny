@@ -1,53 +1,68 @@
 # LabRI — Development history and changelog
 
-This changelog records documented milestones in the development of LabRI. It is not a reconstruction of every intermediate revision. The preserved 2022 and 2023 implementations do not contain explicit application version numbers and are therefore identified by year.
+This changelog records documented development milestones, newest first. Release-specific changes are listed separately from application capabilities and research evaluations. The preserved R Markdown implementations are identified by year because their scripts do not specify application version numbers.
 
-The current-version entry separates the release-specific bug fix from documented application capabilities, which may predate v5.5.3. Historical study-level evaluations are distinguished from calculations implemented in the application.
+## v5.5.4 — Reference interval verification and reporting (2026)
 
-## v5.5.3 — Current documented local Shiny application (2026)
+Version 5.5.4 follows v5.5.3, the previous local Shiny version in use. It improves how the reference interval (RI) verification module classifies results and presents its conclusions.
+
+### Changes from v5.5.3
+
+| Area | Change in v5.5.4 | Practical effect |
+| --- | --- | --- |
+| **Confidence interval figure** | The figure now distinguishes the width of the confidence interval for the upper reference limit (WCI<sub>URL</sub>) from that for the lower reference limit (WCI<sub>LRL</sub>). | Each width can be identified directly in the figure. |
+| **Flagging rates · Table 28** | LabRI and comparative reference limits use the same rounding precision before results are classified. | In a two-sided analysis, leaving both comparative fields blank makes LabRI reuse its estimated limits, so the two rows report identical flagging rates. |
+| **Threshold legend · Table 28** | The footnote uses **POTD** to match the column heading and identify the indicator associated with the 10% threshold. | The footnote maps the five thresholds to their indicators. Alerts apply when POTD > 10%, PBLRL > 5.7%, PAURL > 5.7%, DPORI > 4.7 percentage points, or PORI > 6.7%. |
+| **Verification conclusions · Table 29** | The upper and lower reference limit rows state the second-level equivalence decision directly. The two flagging-rate conclusion cells are shaded gray and marked **Not applicable** when equivalence is established for all applicable limits. | The report shows when the second-level decision is sufficient. This requires equivalence of both limits for a two-sided RI and equivalence of the upper limit for a right-sided RI. |
+
+### Workflow clarifications
+
+- **Comparative RI.** As described in Note 15 of the Shiny interface, LabRI uses its own estimated interval as the comparator when the comparative fields are left blank. Enter the applicable limits to verify against an independent RI.
+- **Age range and sex.** These fields document the population analyzed and support traceability. Define age or sex partitions before running LabRI, then estimate and verify the RI separately for each selected subgroup.
+
+[GitHub release v5.5.4](https://github.com/labrgrupo/LabRI_shiny/releases/tag/v5.5.4)
+
+## v5.5.3 — Local Shiny application and BIC correction (2026)
 
 ### Fixed in v5.5.3
 
 - Corrected the handling of degenerate cumulative BIC-gain profiles in the equal-variance (E) and variable-variance (V) Gaussian mixture models.
-- When the total positive BIC gain is zero or non-finite, the Pareto and plateau criteria now return one cluster instead of producing an artificial two-cluster result from an undefined `0/0` calculation.
+- When the total positive BIC gain is zero or non-finite, the Pareto and plateau criteria return one cluster, preventing the artificial two-cluster output caused by an undefined `0/0` calculation.
 - Added finite-value filtering and fallback handling for the mode estimators used by the BIC-plateau criterion.
-- The overall multicriteria cluster-selection cascade remains unchanged.
 
-This correction concerns the outputs of the Pareto and plateau criteria in the affected cases; it does not replace the overall cascade with a rule that always selects one cluster. The correction can affect downstream estimation when it changes the number of components ultimately selected.
+The overall multicriteria cluster-selection cascade still determines the final number of retained components. The correction can affect downstream estimation when it changes the number selected by that cascade.
 
-### Current analytical framework
+### Analytical framework documented in v5.5.3
 
 - Adaptive, data-source-agnostic workflow supporting datasets assembled from selected reference individuals or routine laboratory results, subject to appropriate population selection and curation.
 - Preprocessing, assessment of distributional components, cluster-driven truncation, adaptive estimation, and reference-limit uncertainty assessment.
 - For distributions retaining multiple components, consensus aggregation of candidate reference limits from `refineR` and `reflimR`, with an additional EM-based estimate when eligible. Two-stage winsorization limits the influence of discrepant candidates.
 - A combined EM-parametric and nonparametric pathway for a single retained component.
-- Verification organized into three levels: statistical uncertainty, equivalence, and concordance. The documented concordance assessments include Lin's concordance correlation coefficient, Fleiss' kappa, and flagging rates.
+- Three levels of verification covering statistical uncertainty, equivalence, and concordance. Concordance assessments include Lin’s concordance correlation coefficient, Fleiss’ kappa, and flagging rates.
 
-### Current local application and reporting
+### Local application and reporting documented in v5.5.3
 
 - Shiny interface for dataset upload, column selection, study information, comparative reference limits, and analytical settings.
 - Selection of 90%, 95%, or 99% confidence levels through the interface.
-- Analytical code and HTML report generation delegated to `LabRI_script.Rmd`.
+- Analytical code and HTML report generation in `LabRI_script.Rmd`.
 - Saved configurations, background report generation, progress by analytical stage, detailed execution messages, and cancellation.
-- Local analytical outputs, including figures, spreadsheets, intermediate files, and HTML reports; report viewing and download through the interface.
+- Local figures, spreadsheets, intermediate files, and HTML reports, with report viewing and download through the interface.
 
-### Evolution relative to the early R Markdown implementations
+The documented framework extends the early EM-based workflow with a consensus pathway, two-stage winsorization, and an explicitly organized three-level verification process. The Shiny interface lets users enter analysis settings through the application. The exact intermediate releases in which these capabilities first appeared are undocumented.
 
-The documented framework extends the early EM-based workflow with a consensus pathway combining complementary estimators, two-stage winsorization, and an explicitly organized three-level verification process. The local Shiny interface also replaces direct editing of analysis settings in the R Markdown document.
+[GitHub release v5.5.3](https://github.com/labrgrupo/LabRI_shiny/releases/tag/v5.5.3)
 
-The available historical records do not establish the exact intermediate release in which every framework or application capability was introduced. The release-specific v5.5.3 correction is documented under **Fixed in v5.5.3** above.
+## 2023 — R Markdown revision
 
-## 2023 — R Markdown revision (no explicit version number)
-
-### Changed relative to the preserved 2022 implementation
+### Changes from the preserved 2022 implementation
 
 | Area | Documented change | Practical effect |
-| :--- | :--- | :--- |
+| --- | --- | --- |
 | **Component retention** | Added exclusion of fitted mixture components with weights at or below 10%, in addition to the location-based retention rule. | Can change the retained components, truncation boundaries, and final reference limits. |
 | **Subsampling** | Added `Maximum_sample_size` and random sampling without replacement. | Allows the number of analyzed observations to be limited, reducing computational demand. |
 | **Randomness control** | Added explicit calls to `set.seed(200707042)` at the start and at multiple analytical stages. | Controls random operations for repeatability with the same inputs and computational environment. |
-| **Input order** | The sampling operation also permutes observations when the full dataset is selected. | Can change the assignment of the position-dependent perturbations used to break ties. |
-| **Skewness alert** | Aligned the text used by the skewness alert with the generated classification text. | Corrects the corresponding reporting flag without changing the skewness formula. |
+| **Input order** | The sampling operation also permutes observations when the full dataset is selected. | Can change the assignment of position-dependent perturbations used to break ties. |
+| **Skewness alert** | Aligned the alert text with the generated skewness classification. | Corrects the corresponding reporting flag while retaining the skewness formula. |
 | **Documentation** | Translated the report and input parameters into English, added explicit UTF-8 handling for table labels, and corrected the 10th-percentile label. | Improves report presentation and interpretation. |
 
 ### Retained analytical procedures
@@ -60,35 +75,33 @@ The available historical records do not establish the exact intermediate release
 - Combined parametric/empirical limits for one retained component, or empirical quantiles following truncation and final filtering for multiple retained components.
 - Reference-limit confidence intervals presented at 90%, Bias Ratio, flagging rates, and confidence-interval/reference-interval width ratios.
 
-No new statistical evaluation module was identified in the comparison of the two preserved scripts. Both implementations run as R Markdown documents and generate HTML reports; neither is a Shiny application.
+The two preserved scripts document the same set of statistical evaluation procedures. Both implementations run as R Markdown documents and generate HTML reports.
 
-## 2022 — Original LabRI implementation (no explicit version number)
+## 2022 — Original LabRI implementation
 
 ### Estimation and implementation
 
-- Original implementation in R Markdown, with study settings entered in the document and HTML report generation.
+- R Markdown implementation with study settings entered in the document and HTML report generation.
 - Adaptive statistical pipeline combining Tukey filtering, Box–Cox transformation, Gaussian mixture modeling with EM, multicriteria component selection, and truncation.
 - Estimation using parametric/empirical limits or nonparametric quantiles according to the retained-component structure.
 - Reference-limit confidence intervals presented at 90%, Bias Ratio, flagging rates, and confidence-interval/reference-interval width ratios in the preserved script.
-- Sex and age partitions prepared before analysis rather than generated automatically by the tool.
+- Sex and age partitions prepared before analysis.
 
 ### Original development study
 
-The method was documented in Alan Carvalho Dias's 2022 MBA in Data Science & Analytics final project at USP/ESALQ, titled *Population reference intervals: an indirect approach based on mixture deconvolution and truncation points* (title translated from Portuguese).
+Alan Carvalho Dias documented the method in his 2022 MBA in Data Science & Analytics final project at USP/ESALQ, titled *Population reference intervals: an indirect approach based on mixture deconvolution and truncation points* (translated from Portuguese).
 
 - Algorithm development and readjustment using datasets in Groups A and B, guided by Bias Ratios for the lower limit, midpoint, and upper limit, with a reference threshold of 0.375.
 - Subsequent testing using Groups C and D, including scenarios with no relevant contamination and different degrees of contamination by abnormal results.
-- External comparison with `kosmic` and `refineR`. These were comparator methods, not estimators incorporated into a LabRI consensus result.
-- Study-level evaluation using confusion matrices, accuracy, Cohen's kappa, sensitivity, specificity, positive and negative predictive values, F1, and macro-averages.
+- External comparison of the adaptive LabRI pipeline with `kosmic` and `refineR`. Consensus aggregation across estimators was introduced in the later framework.
+- Study-level evaluation using confusion matrices, accuracy, Cohen’s kappa, sensitivity, specificity, positive and negative predictive values, F1, and macro-averages. Consult the preserved main script to identify which calculations it implements.
 
-These study-level comparisons do not imply that every evaluation metric was implemented in the preserved main R Markdown script. The original method combined algorithms within an adaptive pipeline; it did not implement the later consensus among independent estimators.
-
-The study's percentage of abnormal results must not be confused with the mixture-component weight threshold added in the preserved 2023 script.
+The study’s percentage of abnormal results describes dataset contamination. The 10% threshold documented in the 2023 revision applies to the weights of fitted mixture components.
 
 ## Version associated with a publication
 
-The software version supporting published results should be identified by the corresponding archived code or release. A later application update does not replace that research record. The current interface version alone does not establish which code generated an earlier study's results.
+Identify the software version supporting published results by the archived code or release used to generate them. Retain that research record when publishing subsequent application updates.
 
 ## Future entries
 
-For each new release, record the version, release date, specific changes, and whether they affect numerical results, interpretation, or application operation. Separate changes to the statistical method from interface and documentation changes, and retain the source code corresponding to each release.
+For each new release, record the version, release date, and specific changes. Indicate which changes affect numerical results, interpretation, or application operation. Document changes to the statistical method separately from interface and documentation updates, and retain the source code corresponding to each release.
